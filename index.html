@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>MAGI SYSTEM // NERV CENTRAL DOGMA</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Share+Tech+Mono&display=swap');
+
+  :root {
+    --nerv-orange: #ff6a00;
+    --nerv-amber: #ffaa00;
+    --nerv-bg: #070707;
+    --approve: #00f0ff;
+    --deny: #ff1e1e;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background-color: var(--nerv-bg);
+    color: var(--nerv-orange);
+    font-family: 'Oswald', sans-serif;
+    padding: 20px;
+    min-height: 100vh;
+    background-image: repeating-linear-gradient(0deg, rgba(255,106,0,0.03) 0px, rgba(255,106,0,0.03) 1px, transparent 1px, transparent 3px);
+  }
+
+  header {
+    border-top: 4px solid var(--nerv-orange);
+    border-bottom: 4px solid var(--nerv-orange);
+    padding: 10px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    letter-spacing: 2px;
+  }
+  header h1 { font-size: 2.2rem; transform: scaleY(1.15); }
+  .badge { border: 2px solid var(--nerv-orange); padding: 4px 12px; font-family: 'Share Tech Mono', monospace; }
+
+  .magi-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    max-width: 1000px;
+    margin: 0 auto 30px auto;
+  }
+  .node-top { grid-column: 1 / 3; max-width: 490px; width: 100%; margin: 0 auto; }
+
+  .magi-box {
+    border: 3px solid var(--nerv-orange);
+    background: rgba(255, 106, 0, 0.05);
+    padding: 15px;
+    position: relative;
+    transition: all 0.3s ease;
+  }
+  .magi-box.approve { border-color: var(--approve); color: var(--approve); box-shadow: 0 0 15px rgba(0, 240, 255, 0.3); }
+  .magi-box.deny { border-color: var(--deny); color: var(--deny); box-shadow: 0 0 15px rgba(255, 30, 30, 0.3); }
+
+  .node-header { display: flex; justify-content: space-between; border-bottom: 2px solid currentColor; padding-bottom: 5px; margin-bottom: 10px; }
+  .vote-stamp {
+    font-size: 1.8rem;
+    font-weight: 700;
+    text-align: center;
+    border: 2px solid currentColor;
+    padding: 8px;
+    margin: 10px 0;
+    letter-spacing: 4px;
+  }
+  .reasoning { font-family: 'Share Tech Mono', monospace; font-size: 0.9rem; line-height: 1.4; min-height: 60px; color: #e0e0e0; }
+
+  .control-panel { max-width: 1000px; margin: 0 auto; border: 2px solid var(--nerv-orange); padding: 15px; }
+  textarea {
+    width: 100%;
+    height: 80px;
+    background: #111;
+    border: 1px solid var(--nerv-orange);
+    color: var(--nerv-amber);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1rem;
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+  button {
+    background: var(--nerv-orange);
+    color: #000;
+    border: none;
+    padding: 12px 25px;
+    font-family: 'Oswald', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 2px;
+  }
+  button:hover { background: var(--nerv-amber); }
+  #final-verdict { float: right; font-size: 1.5rem; letter-spacing: 2px; padding-top: 5px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>MAGI // SUPERCOMPUTER SYSTEM</h1>
+  <div class="badge">CODE: 707 // NERV-HQ</div>
+</header>
+
+<div class="magi-grid">
+  <div class="magi-box node-top" id="box-BALTHASAR">
+    <div class="node-header"><span>BALTHASAR-2</span><span id="label-BALTHASAR">[MOTHER // GEMINI-3.5]</span></div>
+    <div class="vote-stamp" id="vote-BALTHASAR">STANDBY</div>
+    <div class="reasoning" id="reason-BALTHASAR">Awaiting input directive...</div>
+  </div>
+
+  <div class="magi-box" id="box-CASPER">
+    <div class="node-header"><span>CASPER-3</span><span id="label-CASPER">[WOMAN // GPT-OSS-120B]</span></div>
+    <div class="vote-stamp" id="vote-CASPER">STANDBY</div>
+    <div class="reasoning" id="reason-CASPER">Awaiting input directive...</div>
+  </div>
+
+  <div class="magi-box" id="box-MELCHIOR">
+    <div class="node-header"><span>MELCHIOR-1</span><span id="label-MELCHIOR">[SCIENTIST // GPT-OSS-20B]</span></div>
+    <div class="vote-stamp" id="vote-MELCHIOR">STANDBY</div>
+    <div class="reasoning" id="reason-MELCHIOR">Awaiting input directive...</div>
+  </div>
+</div>
+
+<div class="control-panel">
+  <textarea id="prompt-input" placeholder="ENTER DIRECTIVE OR DILEMMA FOR MAGI DELIBERATION..."></textarea>
+  <button onclick="initiateDeliberation()">EXECUTE DELIBERATION</button>
+  <div id="final-verdict">STATUS: IDLE</div>
+</div>
+
+<script>
+  const ROLES = {
+    BALTHASAR: "MOTHER",
+    CASPER: "WOMAN",
+    MELCHIOR: "SCIENTIST"
+  };
+
+  function playBeep(freq = 600, duration = 0.1) {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+    osc.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + duration);
+  }
+
+  async function initiateDeliberation() {
+    const prompt = document.getElementById('prompt-input').value.trim();
+    if (!prompt) return;
+
+    playBeep(880, 0.12);
+    document.getElementById('final-verdict').innerText = "STATUS: COMPUTING...";
+
+    ['MELCHIOR', 'BALTHASAR', 'CASPER'].forEach(node => {
+      const box = document.getElementById(`box-${node}`);
+      box.className = 'magi-box' + (node === 'BALTHASAR' ? ' node-top' : '');
+      document.getElementById(`vote-${node}`).innerText = "THINKING...";
+      document.getElementById(`reason-${node}`).innerText = "Analyzing parameters...";
+    });
+
+    const response = await fetch('/deliberate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt })
+    });
+
+    const data = await response.json();
+    let approvals = 0;
+
+    ['MELCHIOR', 'BALTHASAR', 'CASPER'].forEach(node => {
+      const result = data[node];
+      const box = document.getElementById(`box-${node}`);
+      const voteEl = document.getElementById(`vote-${node}`);
+      const reasonEl = document.getElementById(`reason-${node}`);
+      const labelEl = document.getElementById(`label-${node}`);
+
+      if (result.model) {
+        labelEl.innerText = `[${ROLES[node]} // ${result.model}]`;
+      }
+
+      voteEl.innerText = result.vote;
+      reasonEl.innerText = result.reasoning;
+
+      if (result.vote === "APPROVE") {
+        box.classList.add('approve');
+        approvals++;
+      } else {
+        box.classList.add('deny');
+      }
+    });
+
+    playBeep(approvals >= 2 ? 1046 : 220, 0.3);
+    document.getElementById('final-verdict').innerText =
+      approvals >= 2 ? `DECISION: APPROVED (${approvals}/3)` : `DECISION: DENIED (${approvals}/3)`;
+  }
+</script>
+</body>
+</html>
