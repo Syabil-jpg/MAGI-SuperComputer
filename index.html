@@ -2,198 +2,658 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Share+Tech+Mono&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@900&display=swap&text=提訴決議可否賛成反対判断保留接続待機同期起動中審承認">
 <title>MAGI SYSTEM // NERV CENTRAL DOGMA</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Share+Tech+Mono&display=swap');
 
   :root {
-    --nerv-orange: #ff6a00;
-    --nerv-amber: #ffaa00;
-    --nerv-bg: #070707;
+    --orange: #ff6a00;
+    --amber: #ffaa00;
+    --bg: #070707;
+    --green: #7af0b8;
+    --green-dim: #2f8f68;
     --approve: #00f0ff;
     --deny: #ff1e1e;
+    --yellow: #ffd400;
+    --kanji: 'Noto Serif JP', 'Yu Mincho', serif;
+    --mono: 'Share Tech Mono', monospace;
   }
-
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
   body {
-    background-color: var(--nerv-bg);
-    color: var(--nerv-orange);
+    background: var(--bg);
+    color: var(--orange);
     font-family: 'Oswald', sans-serif;
-    padding: 20px;
-    min-height: 100vh;
-    background-image: repeating-linear-gradient(0deg, rgba(255,106,0,0.03) 0px, rgba(255,106,0,0.03) 1px, transparent 1px, transparent 3px);
+    overflow-x: hidden;
+  }
+  /* CRT scanlines + vignette */
+  body::after {
+    content: ""; position: fixed; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; z-index: 100;
+    background:
+      repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px),
+      radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55) 100%);
   }
 
-  header {
-    border-top: 4px solid var(--nerv-orange);
-    border-bottom: 4px solid var(--nerv-orange);
-    padding: 10px 0;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 25px;
-    letter-spacing: 2px;
+  /* ---------- GATE ---------- */
+  #gate {
+    position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 60; background: var(--bg);
+    display: grid; place-content: center; justify-items: center; gap: 22px; text-align: center;
   }
-  header h1 { font-size: 2.2rem; transform: scaleY(1.15); }
-  .badge { border: 2px solid var(--nerv-orange); padding: 4px 12px; font-family: 'Share Tech Mono', monospace; }
-
-  .magi-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-    max-width: 1000px;
-    margin: 0 auto 30px auto;
-  }
-  .node-top { grid-column: 1 / 3; max-width: 490px; width: 100%; margin: 0 auto; }
-
-  .magi-box {
-    border: 3px solid var(--nerv-orange);
-    background: rgba(255, 106, 0, 0.05);
-    padding: 15px;
-    position: relative;
-    transition: all 0.3s ease;
-  }
-  .magi-box.approve { border-color: var(--approve); color: var(--approve); box-shadow: 0 0 15px rgba(0, 240, 255, 0.3); }
-  .magi-box.deny { border-color: var(--deny); color: var(--deny); box-shadow: 0 0 15px rgba(255, 30, 30, 0.3); }
-
-  .node-header { display: flex; justify-content: space-between; border-bottom: 2px solid currentColor; padding-bottom: 5px; margin-bottom: 10px; }
-  .vote-stamp {
-    font-size: 1.8rem;
-    font-weight: 700;
-    text-align: center;
-    border: 2px solid currentColor;
-    padding: 8px;
-    margin: 10px 0;
-    letter-spacing: 4px;
-  }
-  .reasoning { font-family: 'Share Tech Mono', monospace; font-size: 0.9rem; line-height: 1.4; min-height: 60px; color: #e0e0e0; }
-
-  .control-panel { max-width: 1000px; margin: 0 auto; border: 2px solid var(--nerv-orange); padding: 15px; }
-  textarea {
-    width: 100%;
-    height: 80px;
-    background: #111;
-    border: 1px solid var(--nerv-orange);
-    color: var(--nerv-amber);
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 1rem;
-    padding: 10px;
-    margin-bottom: 10px;
-  }
+  #gate .kj { font-family: var(--kanji); font-size: clamp(2rem, 8vw, 4rem); letter-spacing: .3em; }
+  #gate p { font-family: var(--mono); color: var(--amber); letter-spacing: 2px; }
   button {
-    background: var(--nerv-orange);
-    color: #000;
-    border: none;
-    padding: 12px 25px;
-    font-family: 'Oswald', sans-serif;
-    font-size: 1.2rem;
-    font-weight: 700;
-    cursor: pointer;
-    letter-spacing: 2px;
+    background: var(--orange); color: #000; border: none; padding: 12px 28px;
+    font: 700 1.2rem 'Oswald', sans-serif; letter-spacing: 3px; cursor: pointer;
+    clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
   }
-  button:hover { background: var(--nerv-amber); }
-  #final-verdict { float: right; font-size: 1.5rem; letter-spacing: 2px; padding-top: 5px; }
+  button:hover { background: var(--amber); }
+  button:disabled { background: #5a2a00; cursor: wait; }
+  :focus-visible { outline: 2px solid var(--approve); outline-offset: 2px; }
+
+  /* ---------- SPLASH (boot + verdict) ---------- */
+  #splash {
+    position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 50; background: var(--yellow); color: #000;
+    display: none; place-items: center; cursor: pointer;
+  }
+  #splash.on { display: grid; }
+  #splash.flash { animation: flash .3s steps(3, end) forwards; }
+  @keyframes flash { to { opacity: 0 } }
+  #splash svg { width: min(96vw, 160vh); height: auto; }
+  .logo { position: absolute; top: 4vh; right: 5vw; text-align: right; font-family: 'Oswald', sans-serif; line-height: 1; }
+  .logo b { font-size: clamp(1.6rem, 4vw, 3rem); letter-spacing: 2px; }
+  .logo small { display: block; font: .7rem var(--mono); margin-top: 4px; }
+  .bootlog { position: absolute; left: 5vw; bottom: 5vh; font: clamp(.7rem, 1.6vw, .95rem)/1.5 var(--mono); }
+  .hint { position: absolute; right: 5vw; bottom: 5vh; font: .8rem var(--mono); animation: blink 1s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: 0 } }
+
+  .arm { fill: #000; }
+  .ring { fill: none; stroke: #000; }
+  .sv { font-family: var(--kanji); font-weight: 900; text-anchor: middle; }
+  .lbl-bg { fill: var(--yellow); }
+  .lbl-bg.deny { fill: #e30000; } .lbl-bg.hold { fill: #fff; }
+  .lbl-t { fill: #000; font-size: 22px; }
+  #L1 .lbl-t, #L2 .lbl-t, #L3 .lbl-t { font-size: 18px; }
+  #L2 .nn, #L3 .nn, #L2 .nm, #L3 .nm { fill: #000; }
+  .lbl-bg.deny + .lbl-t { fill: #fff; }
+  .nm { fill: var(--yellow); font: 10px 'Oswald', sans-serif; text-anchor: middle; letter-spacing: .5px; }
+  .nn { fill: var(--yellow); font: 700 44px 'Oswald', sans-serif; text-anchor: middle; }
+  .band { fill: #000; }
+  .band-t { fill: var(--yellow); font-size: 28px; letter-spacing: 3px; }
+  .stamp-bg { fill: #000; stroke: #e30000; stroke-width: 3; }
+  .stamp-t { fill: #e30000; font-size: 18px; }
+  .counts { font: 12px var(--mono); fill: #000; }
+  #splash.verdict .stamp-bg { animation: stampIn .08s steps(2, end) both; transform-origin: 400px 306px; }
+  @keyframes stampIn { from { transform: scale(1.6); } to { transform: scale(1); } }
+
+  /* hard-cut label snaps (arms and label visibility are driven from JS) */
+  #splash .cut { animation: cutBlink .12s steps(1, end); }
+  @keyframes cutBlink { from { visibility: hidden } to { visibility: visible } }
+  #splash.slam svg { animation: slam .16s steps(2, end); }
+  @keyframes slam { 0% { transform: translate(-8px, 5px); } 50% { transform: translate(6px, -4px); } 100% { transform: none; } }
+  #fx { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: #000; opacity: 0; pointer-events: none; }
+  #splash.slam #fx { animation: slamfx .16s steps(2, end); }
+  @keyframes slamfx { 0% { opacity: .9 } 50% { opacity: .4 } 100% { opacity: 0 } }
+
+  /* mute toggle */
+  .mute { font: 700 .8rem var(--mono); letter-spacing: 1px; padding: 6px 12px; background: #000; color: var(--green); border: 2px solid var(--green);
+    clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); cursor: pointer; }
+  .mute:hover { background: #052a1c; }
+  .mute.off { color: #ff5a3c; border-color: #8a2a1a; opacity: .75; }
+  .titlebar .mute { margin-left: auto; align-self: center; }
+  #splash .mute { position: absolute; top: 4vh; left: 5vw; }
+
+  /* ---------- DASHBOARD ---------- */
+  .stage { max-width: 1180px; margin: 0 auto; padding: 14px 18px 28px; opacity: 0; }
+  .stage.live { opacity: 1; animation: crtOn .15s steps(2, end); }
+  @keyframes crtOn { 0% { opacity: 0; } 50% { opacity: .6; } 100% { opacity: 1; } }
+  .hazard { height: 14px; margin-bottom: 10px; overflow: hidden; position: relative; background: #000; --hz: var(--orange); }
+  .hazard::before { content: ""; position: absolute; top: 0; bottom: 0; left: -34px; right: 0;
+    background: repeating-linear-gradient(-45deg, var(--hz) 0 12px, #000 12px 24px); background-size: 34px 34px; }
+  body.busy .hazard::before, body.alert .hazard::before, body.hold-alert .hazard::before { animation: hz .5s steps(4, end) infinite; will-change: transform; }
+  @keyframes hz { to { transform: translateX(34px) } }
+  body.alert .hazard { --hz: var(--deny); } body.hold-alert .hazard { --hz: var(--amber); }
+  #alertfx { position: fixed; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; z-index: 90; opacity: 0; }
+  body.alert #alertfx { background: radial-gradient(ellipse at center, transparent 50%, rgba(255,30,30,.45) 100%); animation: afx .5s steps(2) infinite; }
+  body.hold-alert #alertfx { background: radial-gradient(ellipse at center, transparent 50%, rgba(255,170,0,.4) 100%); animation: afx .5s steps(2) infinite; }
+  @keyframes afx { 50% { opacity: 1 } }
+  .lite body::after { display: none; }
+  .lite .log, .lite .magi-box { box-shadow: none !important; }
+  .lite .hazard::before, .lite #alertfx { animation: none !important; }
+  .lite body.alert #alertfx, .lite body.hold-alert #alertfx { opacity: .7; }
+
+  .frame { border: 2px solid var(--orange); padding: 18px; position: relative; }
+  .frame::before { content: ""; position: absolute; top: 5px; right: 5px; bottom: 5px; left: 5px; border: 1px solid rgba(255,106,0,.35); pointer-events: none; }
+
+  .dash { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 22px; }
+  @media (max-width: 860px) { .dash { grid-template-columns: 1fr; } }
+
+  .titlebar { display: flex; gap: 14px; align-items: stretch; flex-wrap: wrap; }
+  .kj-box { font-family: var(--kanji); font-size: clamp(1.8rem, 5vw, 2.8rem); line-height: 1; padding-bottom: 8px; border-bottom: 8px double #3de0a8; color: var(--amber); flex: 1 1 0; min-width: 120px; }
+  .state {
+    align-self: center; font-family: var(--kanji); font-size: 1.15rem; padding: 4px 10px;
+    border: 2px solid var(--deny); color: var(--deny); background: rgba(255,30,30,.12); display: none;
+  }
+  body.busy .state { display: block; animation: blink .6s steps(2) infinite; }
+  .meta { font: .85rem/1.35 var(--mono); margin: 14px 0 4px; color: var(--amber); }
+  .meta b { font-size: 1.15rem; color: var(--orange); }
+
+  .tri { position: relative; width: 100%; max-width: 560px; height: calc(var(--u, 5px) * 100); margin: 0 auto; }
+  .tri > svg { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; }
+  .core { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); text-align: center; font-size: calc(var(--u, 5px) * 6.2); letter-spacing: .12em; color: var(--orange); font-weight: 700; }
+  .core small { display: block; font: calc(var(--u, 5px) * 2.1) var(--mono); letter-spacing: 1px; color: var(--amber); margin-top: calc(var(--u, 5px) * .6); }
+  body.busy .core { animation: blink .8s steps(2) infinite; }
+
+  .tile { position: absolute; width: 34%; height: calc(var(--u, 5px) * 34); background: var(--orange); transform: rotate(var(--r, 0deg));
+    clip-path: polygon(7% 0, 100% 0, 100% 93%, 93% 100%, 0 100%, 0 7%); }
+  .face { position: absolute; top: 3px; right: 3px; bottom: 3px; left: 3px; background: var(--green); color: #052a1c; display: grid; place-content: center; justify-items: center; text-align: center; }
+  .tile .n { font-size: calc(var(--u, 5px) * 11); font-weight: 700; line-height: 1; }
+  .tile .t { font-size: calc(var(--u, 5px) * 2.9); letter-spacing: .14em; margin: calc(var(--u, 5px) * .6) 0 calc(var(--u, 5px) * 1.4); font-weight: 700; }
+  .tile .st { font-family: var(--kanji); font-size: calc(var(--u, 5px) * 4.4); line-height: 1; }
+  #tile-BALTHASAR { left: 33%; top: 2%; }
+  #tile-CASPER { left: 3%; top: 52%; --r: -16deg; }
+  #tile-MELCHIOR { left: 63%; top: 52%; --r: 16deg; }
+  .face::before, .face::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; opacity: 0; pointer-events: none; }
+  .face::before { background: #fff; } .face::after { background: #000; }
+  .tile.think .face::after { animation: dim .3s steps(2) infinite; }
+  @keyframes dim { 50% { opacity: .45; } }
+  .tile.approve .face { background: var(--green); }
+  .tile.deny .face { background: #ff3b30; color: #fff; }
+  .tile.hold .face { background: var(--amber); }
+  .tile.pop .face::before { animation: pop .2s steps(2, end); }
+  @keyframes pop { 0% { opacity: .8 } 100% { opacity: 0 } }
+
+  .logs { display: grid; gap: 12px; align-content: start; }
+  .log { contain: content; border: 2px solid var(--orange); padding: 10px 12px; background: rgba(255,106,0,.05); position: relative; }
+  .log.approve { border-color: var(--approve); color: var(--approve); box-shadow: 0 0 14px rgba(0,240,255,.25); }
+  .log.deny { border-color: var(--deny); color: var(--deny); box-shadow: 0 0 14px rgba(255,30,30,.25); }
+  .log.hold { border-color: var(--amber); color: var(--amber); }
+  .log-h { display: flex; justify-content: space-between; gap: 8px; border-bottom: 2px solid currentColor; padding-bottom: 4px; margin-bottom: 6px; font-size: .95rem; flex-wrap: wrap; }
+  .log-h span:last-child { font: .8rem var(--mono); opacity: .85; }
+  .vote { font-size: 1.5rem; font-weight: 700; letter-spacing: 4px; border: 2px solid currentColor; text-align: center; padding: 4px; margin: 6px 0; }
+  .why { font: .88rem/1.4 var(--mono); color: #e0e0e0; min-height: 48px; white-space: pre-wrap; }
+  .caret::after { content: "█"; animation: blink .6s steps(2) infinite; color: currentColor; }
+
+  .panel { margin-top: 22px; border: 2px solid var(--orange); padding: 14px; display: grid; gap: 10px; }
+  textarea { width: 100%; height: 84px; resize: vertical; background: #111; border: 1px solid var(--orange); color: var(--amber); font: 1rem var(--mono); padding: 10px; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  #final-verdict { font-size: 1.5rem; letter-spacing: 2px; }
+  #final-verdict.ok { color: var(--approve); } #final-verdict.no { color: var(--deny); } #final-verdict.hold { color: var(--amber); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+  }
 </style>
 </head>
 <body>
+<div id="alertfx"></div>
 
-<header>
-  <h1>MAGI // SUPERCOMPUTER SYSTEM</h1>
-  <div class="badge">CODE: 707 // NERV-HQ</div>
-</header>
-
-<div class="magi-grid">
-  <div class="magi-box node-top" id="box-BALTHASAR">
-    <div class="node-header"><span>BALTHASAR-2</span><span id="label-BALTHASAR">[MOTHER // GEMINI-3.5]</span></div>
-    <div class="vote-stamp" id="vote-BALTHASAR">STANDBY</div>
-    <div class="reasoning" id="reason-BALTHASAR">Awaiting input directive...</div>
-  </div>
-
-  <div class="magi-box" id="box-CASPER">
-    <div class="node-header"><span>CASPER-3</span><span id="label-CASPER">[WOMAN // GPT-OSS-120B]</span></div>
-    <div class="vote-stamp" id="vote-CASPER">STANDBY</div>
-    <div class="reasoning" id="reason-CASPER">Awaiting input directive...</div>
-  </div>
-
-  <div class="magi-box" id="box-MELCHIOR">
-    <div class="node-header"><span>MELCHIOR-1</span><span id="label-MELCHIOR">[SCIENTIST // GPT-OSS-20B]</span></div>
-    <div class="vote-stamp" id="vote-MELCHIOR">STANDBY</div>
-    <div class="reasoning" id="reason-MELCHIOR">Awaiting input directive...</div>
-  </div>
+<!-- Gate: a click is needed so the browser allows audio -->
+<div id="gate">
+  <div class="kj">MAGI</div>
+  <p>NERV CENTRAL DOGMA // SUPERCOMPUTER SYSTEM</p>
+  <button id="gate-btn">INITIALIZE</button>
 </div>
 
-<div class="control-panel">
-  <textarea id="prompt-input" placeholder="ENTER DIRECTIVE OR DILEMMA FOR MAGI DELIBERATION..."></textarea>
-  <button onclick="initiateDeliberation()">EXECUTE DELIBERATION</button>
-  <div id="final-verdict">STATUS: IDLE</div>
+<!-- Boot intro and verdict screen share this layout -->
+<div id="splash" aria-live="polite">
+  <div class="logo"><b>MAGI 2</b><small>MAGI SYSTEM Version 2.0b</small></div>
+  <svg viewBox="0 0 800 500" role="img" aria-label="MAGI system status">
+    <circle class="ring" cx="400" cy="260" r="140" stroke-width="3"/>
+    <circle class="ring" cx="400" cy="260" r="215" stroke-width="2" stroke-dasharray="3 9"/>
+    <g transform="rotate(0 400 260)"><g class="arm-in" id="a1"><polygon class="arm" points="360,52 376,36 424,36 440,52 440,260 360,260"/></g></g>
+    <g transform="rotate(-120 400 260)"><g class="arm-in" id="a2"><polygon class="arm" points="360,52 376,36 424,36 440,52 440,260 360,260"/></g></g>
+    <g transform="rotate(120 400 260)"><g class="arm-in" id="a3"><polygon class="arm" points="360,52 376,36 424,36 440,52 440,260 360,260"/></g></g>
+
+    <!-- arm labels: 1 MELCHIOR (top), 2 BALTHASAR (lower left), 3 CASPER (lower right) -->
+    <g id="L1"><rect class="lbl-bg" x="362" y="58" width="76" height="30"/><text class="sv lbl-t" x="400" y="80">待機</text>
+      <text class="nn" x="400" y="128">1</text><text class="nm" x="400" y="146">MELCHIOR</text></g>
+    <g id="L2"><rect class="lbl-bg" x="215" y="330" width="76" height="30"/><text class="sv lbl-t" x="253" y="351">待機</text>
+      <text class="nn" x="222" y="258">2</text><text class="nm" x="222" y="274">BALTHASAR</text></g>
+    <g id="L3"><rect class="lbl-bg" x="509" y="330" width="76" height="30"/><text class="sv lbl-t" x="547" y="351">待機</text>
+      <text class="nn" x="578" y="258">3</text><text class="nm" x="578" y="274">CASPER</text></g>
+
+    <polygon class="band" points="400,140 504,320 296,320"/>
+    <text class="sv band-t" x="400" y="288" id="band-t">提訴決議</text>
+    <g id="stamp"><rect class="stamp-bg" x="359" y="294" width="82" height="24"/><text class="sv stamp-t" x="400" y="313" id="stamp-t">起動中</text></g>
+    <g class="counts" text-anchor="end"><text x="785" y="456" id="c1">CODE:707</text><text x="785" y="472" id="c2"></text><text x="785" y="488" id="c3"></text></g>
+  </svg>
+  <div class="bootlog" id="bootlog"></div>
+  <div id="fx"></div>
+  <div class="hint" id="hint">CLICK TO SKIP</div>
+  <button id="mute-btn-splash" class="mute" aria-pressed="false">AUDIO: ON</button>
+</div>
+
+<div class="stage" id="stage">
+  <div class="hazard"></div>
+  <div class="frame">
+    <div class="dash">
+      <section>
+        <div class="titlebar">
+          <div class="kj-box">提訴</div>
+          <div class="kj-box">決議</div>
+          <div class="state">審議中</div>
+          <button id="mute-btn" class="mute" aria-pressed="false">AUDIO: ON</button>
+        </div>
+        <div class="meta" id="meta">
+          <b id="code">CODE:132</b><br>
+          FILE:MAGI_SYS<br>EXTENTION:2048<br>EX_MODE:ON<br>PRIORITY:A
+        </div>
+        <div class="tri">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="50" cy="52" r="27" fill="none" stroke="#ff6a00" stroke-width=".6"/>
+            <circle cx="50" cy="52" r="30" fill="none" stroke="#ff6a00" stroke-width=".25" stroke-dasharray="1 2"/>
+            <polygon points="50,19 20,69 80,69" fill="none" stroke="#ff6a00" stroke-width=".5"/>
+          </svg>
+          <div class="core">MAGI<small id="core-sub">STANDBY</small></div>
+
+          <div class="tile" id="tile-BALTHASAR"><div class="face"><div class="n">2</div><div class="t">BALTHASAR</div><div class="st">待機</div></div></div>
+          <div class="tile" id="tile-CASPER"><div class="face"><div class="n">3</div><div class="t">CASPER</div><div class="st">待機</div></div></div>
+          <div class="tile" id="tile-MELCHIOR"><div class="face"><div class="n">1</div><div class="t">MELCHIOR</div><div class="st">待機</div></div></div>
+        </div>
+      </section>
+
+      <section class="logs">
+        <div class="log" id="log-MELCHIOR">
+          <div class="log-h"><span>MELCHIOR-1</span><span id="label-MELCHIOR">[SCIENTIST // GPT-OSS-20B]</span></div>
+          <div class="vote" id="vote-MELCHIOR">STANDBY</div>
+          <div class="why" id="reason-MELCHIOR">Awaiting input directive...</div>
+        </div>
+        <div class="log" id="log-BALTHASAR">
+          <div class="log-h"><span>BALTHASAR-2</span><span id="label-BALTHASAR">[MOTHER // GEMINI-3.5]</span></div>
+          <div class="vote" id="vote-BALTHASAR">STANDBY</div>
+          <div class="why" id="reason-BALTHASAR">Awaiting input directive...</div>
+        </div>
+        <div class="log" id="log-CASPER">
+          <div class="log-h"><span>CASPER-3</span><span id="label-CASPER">[WOMAN // GPT-OSS-120B]</span></div>
+          <div class="vote" id="vote-CASPER">STANDBY</div>
+          <div class="why" id="reason-CASPER">Awaiting input directive...</div>
+        </div>
+      </section>
+    </div>
+
+    <div class="panel">
+      <textarea id="prompt-input" placeholder="ENTER DIRECTIVE OR DILEMMA FOR MAGI DELIBERATION..."></textarea>
+      <div class="row">
+        <button id="run-btn">EXECUTE DELIBERATION</button>
+        <div id="final-verdict">STATUS: IDLE</div>
+      </div>
+    </div>
+  </div>
+  <div class="hazard" style="margin-top:10px"></div>
 </div>
 
 <script>
-  const ROLES = {
-    BALTHASAR: "MOTHER",
-    CASPER: "WOMAN",
-    MELCHIOR: "SCIENTIST"
-  };
+  const ROLES = { BALTHASAR: "MOTHER", CASPER: "WOMAN", MELCHIOR: "SCIENTIST" };
+  const NODES = ['MELCHIOR', 'BALTHASAR', 'CASPER'];
+  const $ = id => document.getElementById(id);
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  let busy = false;
 
-  function playBeep(freq = 600, duration = 0.1) {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const osc = ctx.createOscillator();
-    osc.type = 'square';
-    osc.frequency.setValueAtTime(freq, ctx.currentTime);
-    osc.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + duration);
+  /* ---------- audio: relay / telemetry synth ---------- */
+  let actx, bus, master, noiseBuf;
+  let muted = false;
+  try { muted = localStorage.getItem('magi_muted') === '1'; } catch (e) {}
+
+  function curve(k = 25) {
+    const n = 1024, c = new Float32Array(n);
+    for (let i = 0; i < n; i++) { const x = i * 2 / n - 1; c[i] = (1 + k) * x * 0.35 / (1 + k * Math.abs(x) * 0.35); }
+    return c;
+  }
+  function audio() {
+    if (!actx) {
+      actx = new (window.AudioContext || window.webkitAudioContext)();
+      bus = actx.createGain();
+      const shaper = actx.createWaveShaper(); shaper.curve = curve(); shaper.oversample = 'none';
+      const hp = actx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 900; hp.Q.value = 0.8;
+      const lp = actx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420;   // keeps relay thump / buzzer body
+      const hiG = actx.createGain(); hiG.gain.value = 0.9;
+      const loG = actx.createGain(); loG.gain.value = 1.1;
+      master = actx.createGain(); master.gain.value = muted ? 0 : 1;
+      bus.connect(shaper); shaper.connect(hp); hp.connect(hiG); hiG.connect(master);
+      shaper.connect(lp); lp.connect(loG); loG.connect(master);
+      master.connect(actx.destination);
+      const len = actx.sampleRate;
+      noiseBuf = actx.createBuffer(1, len, actx.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (actx.state === 'suspended') actx.resume();
+    return actx;
+  }
+  // Zero-attack square/saw voice. am = amplitude-modulation rate (Hz) for buzzers.
+  function tone(freq, dur = 0.1, { type = 'square', vol = 0.3, delay = 0, slide = 0, am = 0, detune = 0 } = {}) {
+    if (muted) return;
+    try {
+      const c = audio(), t = c.currentTime + delay;
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = type; o.detune.value = detune;
+      o.frequency.setValueAtTime(freq, t);
+      if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+      g.gain.setValueAtTime(vol, t);
+      g.gain.setValueAtTime(vol, t + dur * 0.8);
+      g.gain.linearRampToValueAtTime(0, t + dur);
+      o.connect(g);
+      let out = g;
+      if (am) {
+        const a = c.createGain(); a.gain.value = 0.5;
+        const l = c.createOscillator(), lg = c.createGain();
+        l.type = 'square'; l.frequency.value = am; lg.gain.value = 0.5;
+        l.connect(lg); lg.connect(a.gain); l.start(t); l.stop(t + dur + 0.02);
+        g.connect(a); out = a;
+      }
+      out.connect(bus);
+      o.start(t); o.stop(t + dur + 0.02);
+    } catch (e) {}
+  }
+  function noise(dur = 0.06, { vol = 0.4, delay = 0, type = 'bandpass', freq = 1800, q = 0.8 } = {}) {
+    if (muted) return;
+    try {
+      const c = audio(), t = c.currentTime + delay;
+      const s = c.createBufferSource(); s.buffer = noiseBuf;
+      const f = c.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
+      const g = c.createGain();
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      s.connect(f); f.connect(g); g.connect(bus);
+      s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02);
+    } catch (e) {}
+  }
+  const FREQS = [1200, 1600, 2400, 3200];
+  const relay = (d = 0) => {
+    tone(900, 0.04, { type: 'square', vol: 0.6, slide: 90, delay: d });
+    noise(0.07, { vol: 0.6, delay: d, type: 'bandpass', freq: 2000, q: 0.7 });
+    noise(0.09, { vol: 0.8, delay: d, type: 'lowpass', freq: 300, q: 0.7 });
+    tone(2200, 0.03, { vol: 0.25, delay: d + 0.07 });
+    tone(2800, 0.03, { vol: 0.25, delay: d + 0.12 });
+  };
+  // one oscillator per telemetry burst (cheap on weak CPUs): 2-4 staccato blips, uneven gaps
+  function burst() {
+    if (muted) return;
+    try {
+      const c = audio(), t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+      o.type = Math.random() < 0.5 ? 'square' : 'sawtooth';
+      g.gain.setValueAtTime(0, t);
+      let d = 0;
+      for (let i = 0, n = 2 + (Math.random() * 3 | 0); i < n; i++) {
+        const len = 0.015 + Math.random() * 0.01;
+        o.frequency.setValueAtTime(FREQS[Math.random() * 4 | 0], t + d);
+        g.gain.setValueAtTime(0.18, t + d); g.gain.setValueAtTime(0, t + d + len);
+        d += len + 0.02 + Math.random() * 0.05;
+      }
+      o.connect(g); g.connect(bus); o.start(t); o.stop(t + d + 0.02);
+    } catch (e) {}
+  }
+  const sfx = {
+    boot:  () => { FREQS.slice(0, 3).forEach((f, i) => tone(f, 0.03, { vol: 0.25, delay: i * 0.05 })); },
+    link:  () => relay(0),
+    start: () => { [0, 0.06, 0.12].forEach(d => tone(2400, 0.02, { vol: 0.3, delay: d })); tone(1200, 0.05, { vol: 0.3, delay: 0.18 }); },
+    // irregular cluster of 2-4 staccato blips
+    tick:  () => burst(),
+    approve: () => { tone(1046, 0.16, { vol: 0.35 }); tone(1568, 0.16, { vol: 0.3 }); noise(0.02, { vol: 0.5, freq: 3000 }); },
+    deny:    () => { tone(110, 0.45, { type: 'sawtooth', vol: 0.45, am: 30 }); tone(116, 0.45, { type: 'sawtooth', vol: 0.45, am: 24 }); noise(0.05, { vol: 0.5, type: 'lowpass', freq: 400 }); },
+    hold:    () => { [0, 0.16].forEach(d => { tone(520, 0.1, { vol: 0.35, delay: d }); tone(780, 0.1, { vol: 0.25, delay: d }); }); },
+    okChord: () => { [523, 784, 1046].forEach(f => tone(f, 0.22, { vol: 0.28 })); [1046, 1568].forEach(f => tone(f, 0.3, { vol: 0.32, delay: 0.26 })); },
+    noChord: () => { tone(110, 0.8, { type: 'sawtooth', vol: 0.45, am: 20 }); tone(116, 0.8, { type: 'sawtooth', vol: 0.45, am: 26 });
+                     tone(82, 0.8, { vol: 0.3, am: 14 }); noise(0.15, { vol: 0.6, type: 'lowpass', freq: 500 }); },
+    alarm:   () => { for (let i = 0; i < 8; i++) tone(i % 2 ? 660 : 880, 0.16, { vol: 0.38, delay: i * 0.2 }); },
+    unmute:  () => { tone(2200, 0.03, { vol: 0.3 }); tone(2800, 0.03, { vol: 0.3, delay: 0.05 }); }
+  };
+  // irregular telemetry while computing
+  function telemetry() {
+    let on = true;
+    (function loop() { if (!on) return; sfx.tick(); setTimeout(loop, 50 + Math.random() * 170); })();
+    return () => { on = false; };
+  }
+
+  /* ---------- mute toggle ---------- */
+  function paintMute() {
+    document.querySelectorAll('.mute').forEach(b => {
+      b.textContent = muted ? 'AUDIO: MUTED' : 'AUDIO: ON';
+      b.classList.toggle('off', muted);
+      b.setAttribute('aria-pressed', String(muted));
+    });
+  }
+  function setMuted(m) {
+    muted = m;
+    try { localStorage.setItem('magi_muted', m ? '1' : '0'); } catch (e) {}
+    if (master) { master.gain.cancelScheduledValues(0); master.gain.value = m ? 0 : 1; }
+    paintMute();
+    if (!m) sfx.unmute();
+  }
+  document.querySelectorAll('.mute').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); setMuted(!muted); }));
+  document.addEventListener('keydown', e => {
+    if (e.key.toLowerCase() !== 'm' || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.target.matches('textarea, input')) return;
+    setMuted(!muted);
+  });
+  paintMute();
+
+  /* ---------- splash (boot intro + verdict screen) ---------- */
+  const splash = $('splash');
+  const ARM = { MELCHIOR: 'L1', BALTHASAR: 'L2', CASPER: 'L3' };
+  const KANJI = { a: '賛成', d: '反対', r: '判断保留' };
+
+  function cut(el) { el.classList.remove('cut'); void el.getBoundingClientRect(); el.classList.add('cut'); }
+  function setLabel(node, text, cls = '') {
+    const g = $(ARM[node]);
+    const t = g.querySelector('.sv'), bg = g.querySelector('.lbl-bg');
+    t.textContent = text;
+    bg.setAttribute('class', 'lbl-bg ' + cls);
+    cut(t); cut(bg);
+  }
+  function setArm(id, k) {            // k: 0 hidden, 0..1 stepped scale, 1 full
+    const el = $(id);
+    if (k <= 0) { el.setAttribute('visibility', 'hidden'); return; }
+    el.setAttribute('visibility', 'visible');
+    if (k >= 1) el.removeAttribute('transform');
+    else el.setAttribute('transform', `translate(400 260) scale(${k}) translate(-400 -260)`);
+  }
+  function showLabel(id, on) { $(id).setAttribute('visibility', on ? 'visible' : 'hidden'); }
+  function openSplash(mode) {
+    splash.className = 'on ' + (mode === 'boot' ? 'on-boot' : 'verdict');
+    const full = mode !== 'boot';
+    ['a1', 'a2', 'a3'].forEach(a => setArm(a, full ? 1 : 0));
+    Object.values(ARM).forEach(l => showLabel(l, full));
+    if (full) {
+      sfx.link();
+      splash.classList.add('slam');
+      setTimeout(() => splash.classList.remove('slam'), 200);
+    }
+  }
+  function closeSplash() {
+    splash.classList.add('flash');
+    setTimeout(() => { splash.className = ''; }, 300);
+  }
+  // chunked writes (~25 DOM updates/s) instead of one per character
+  function typeInto(el, text) {
+    return new Promise(res => {
+      let i = 0; const step = Math.max(1, Math.ceil(text.length / 120));
+      el.textContent = '';
+      (function f() {
+        i = Math.min(text.length, i + step); el.textContent = text.slice(0, i);
+        if (i < text.length) setTimeout(f, 40); else res();
+      })();
+    });
+  }
+
+  let bootSkipped = false;
+  async function bootSequence() {
+    openSplash('boot');
+    bootSkipped = false;
+    const log = $('bootlog');
+    log.style.whiteSpace = 'pre';
+    log.textContent = 'MAGI_SYS BOOT SEQUENCE...\n';
+    $('c2').textContent = ''; $('c3').textContent = '';
+    sfx.boot();
+    const steps = [['MELCHIOR-1 ', 'a1', 'MELCHIOR', 600], ['BALTHASAR-2', 'a2', 'BALTHASAR', 1200], ['CASPER-3   ', 'a3', 'CASPER', 1800]];
+    const t0 = performance.now();
+    for (const [name, arm, node, at] of steps) {
+      await sleep(Math.max(0, at - 80 - (performance.now() - t0)));
+      if (bootSkipped) return;
+      for (const k of [0.33, 0.67]) { setArm(arm, k); await sleep(40); if (bootSkipped) return; }
+      setArm(arm, 1);                                  // always ends at full size
+      setLabel(node, '接続'); showLabel(ARM[node], true);
+      sfx.link();
+      log.textContent += `${name} ........ LINK\n`;
+    }
+    await sleep(800);
+    if (bootSkipped) return;
+    NODES.forEach(n => setLabel(n, '同期', ''));
+    $('stamp-t').textContent = '起動';
+    cut($('stamp'));
+    $('c2').textContent = 'ALL NODES ONLINE';
+    sfx.okChord();
+    log.textContent += 'ALL NODES SYNCHRONIZED.\n';
+    await sleep(1400);
+    if (!bootSkipped) finishBoot();
+  }
+  function finishBoot() {
+    if (!splash.classList.contains('on-boot')) return;
+    bootSkipped = true;
+    closeSplash();
+    $('stage').classList.add('live');
+    requestAnimationFrame(fit);
+  }
+
+  splash.addEventListener('click', () => {
+    if (splash.classList.contains('on-boot')) finishBoot();
+    else if (splash.classList.contains('verdict')) closeSplash();
+  });
+
+  $('gate-btn').addEventListener('click', () => {
+    audio();
+    $('gate').style.display = 'none';
+    bootSequence();
+  });
+
+  /* ---------- dashboard ---------- */
+  const STATE_TEXT = { think: '審議中', approve: '承認', deny: '否決', hold: '保留', idle: '待機' };
+
+  function setTile(node, state) {
+    const tile = $(`tile-${node}`);
+    tile.className = 'tile ' + (state === 'idle' ? '' : state);
+    tile.querySelector('.st').textContent = STATE_TEXT[state];
+    if (state !== 'think' && state !== 'idle') {
+      tile.classList.add('pop');
+    }
+  }
+
+  function normalise(result) {
+    const v = String(result?.vote ?? '').toUpperCase();
+    if (v === 'APPROVE') return { k: 'a', vote: 'APPROVE' };
+    if (v === 'DENY') return { k: 'd', vote: 'DENY' };
+    return { k: 'r', vote: 'RESERVATION' };
+  }
+
+  async function reveal(node, result) {
+    const { k, vote } = normalise(result);
+    const cls = { a: 'approve', d: 'deny', r: 'hold' }[k];
+    const log = $(`log-${node}`);
+    if (result?.model) $(`label-${node}`).textContent = `[${ROLES[node]} // ${result.model}]`;
+    setTile(node, cls);
+    log.className = 'log ' + cls;
+    $(`vote-${node}`).textContent = vote;
+    sfx[{ a: 'approve', d: 'deny', r: 'hold' }[k]]();
+    const why = $(`reason-${node}`);
+    why.classList.add('caret');
+    await typeInto(why, result?.reasoning || (k === 'r' ? 'No valid vote returned. Node reserves judgment.' : ''), 10);
+    why.classList.remove('caret');
+    return k;
+  }
+
+  function resetUI() {
+    document.body.classList.remove('alert', 'hold-alert');
+    NODES.forEach(n => {
+      setTile(n, 'think');
+      $(`log-${n}`).className = 'log';
+      $(`vote-${n}`).textContent = 'THINKING...';
+      $(`reason-${n}`).textContent = 'Analyzing parameters...';
+    });
+    const fv = $('final-verdict');
+    fv.className = ''; fv.textContent = 'STATUS: COMPUTING...';
+    $('core-sub').textContent = 'DELIBERATING';
+    $('code').textContent = 'CODE:' + (100 + Math.floor(Math.random() * 900));
   }
 
   async function initiateDeliberation() {
-    const prompt = document.getElementById('prompt-input').value.trim();
-    if (!prompt) return;
+    const prompt = $('prompt-input').value.trim();
+    if (!prompt || busy) return;
+    busy = true;
+    $('run-btn').disabled = true;
+    document.body.classList.add('busy');
+    sfx.start();
+    resetUI();
+    const stopTelem = telemetry();
 
-    playBeep(880, 0.12);
-    document.getElementById('final-verdict').innerText = "STATUS: COMPUTING...";
+    let data;
+    try {
+      const response = await fetch('/deliberate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt })
+      });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      data = await response.json();
+    } catch (err) {
+      const fail = { vote: 'RESERVATION', reasoning: 'LINK FAILURE: ' + err.message };
+      data = { MELCHIOR: fail, BALTHASAR: fail, CASPER: fail };
+    }
+    stopTelem();
+    document.body.classList.remove('busy');
 
-    ['MELCHIOR', 'BALTHASAR', 'CASPER'].forEach(node => {
-      const box = document.getElementById(`box-${node}`);
-      box.className = 'magi-box' + (node === 'BALTHASAR' ? ' node-top' : '');
-      document.getElementById(`vote-${node}`).innerText = "THINKING...";
-      document.getElementById(`reason-${node}`).innerText = "Analyzing parameters...";
-    });
+    // The backend returns all three at once, so resolve the nodes one by one for effect.
+    const results = await Promise.all(NODES.map(async (node, i) => {
+      await sleep(i * 700 + Math.random() * 300);
+      return reveal(node, data[node]);
+    }));
 
-    const response = await fetch('/deliberate', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prompt })
-    });
-
-    const data = await response.json();
-    let approvals = 0;
-
-    ['MELCHIOR', 'BALTHASAR', 'CASPER'].forEach(node => {
-      const result = data[node];
-      const box = document.getElementById(`box-${node}`);
-      const voteEl = document.getElementById(`vote-${node}`);
-      const reasonEl = document.getElementById(`reason-${node}`);
-      const labelEl = document.getElementById(`label-${node}`);
-
-      if (result.model) {
-        labelEl.innerText = `[${ROLES[node]} // ${result.model}]`;
-      }
-
-      voteEl.innerText = result.vote;
-      reasonEl.innerText = result.reasoning;
-
-      if (result.vote === "APPROVE") {
-        box.classList.add('approve');
-        approvals++;
-      } else {
-        box.classList.add('deny');
-      }
-    });
-
-    playBeep(approvals >= 2 ? 1046 : 220, 0.3);
-    document.getElementById('final-verdict').innerText =
-      approvals >= 2 ? `DECISION: APPROVED (${approvals}/3)` : `DECISION: DENIED (${approvals}/3)`;
+    const a = results.filter(k => k === 'a').length;
+    const d = results.filter(k => k === 'd').length;
+    const r = results.filter(k => k === 'r').length;
+    conclude(results, a, d, r);
+    busy = false;
+    $('run-btn').disabled = false;
   }
+
+  function conclude(results, a, d, r) {
+    const fv = $('final-verdict');
+    let band, stamp, cls;
+    if (a >= 2) { fv.textContent = `DECISION: APPROVED (${a}/3)`; fv.className = 'ok'; band = '可決'; stamp = '可決'; cls = 'ok'; sfx.okChord(); }
+    else if (d >= 2) { fv.textContent = `DECISION: DENIED (${d}/3 OPPOSED)`; fv.className = 'no'; band = '否決'; stamp = '否決'; cls = 'no'; document.body.classList.add('alert'); sfx.noChord(); }
+    else { fv.textContent = `DEADLOCK: NO MAJORITY (${a} / ${d} / ${r})`; fv.className = 'hold'; band = '判断保留'; stamp = '保留'; cls = 'hold'; document.body.classList.add('hold-alert'); sfx.alarm(); }
+    $('core-sub').textContent = cls === 'ok' ? 'APPROVED' : cls === 'no' ? 'DENIED' : 'DEADLOCK';
+
+    // verdict screen: same yellow layout as the intro
+    NODES.forEach((n, i) => setLabel(n, KANJI[results[i]], { a: '', d: 'deny', r: 'hold' }[results[i]]));
+    $('band-t').textContent = '提訴決議';
+    $('stamp-t').textContent = stamp;
+    $('c1').textContent = $('code').textContent;
+    $('c2').textContent = `APPROVAL ${a}  OPPOSITE ${d}`;
+    $('c3').textContent = `RESERVATION ${r}`;
+    $('hint').textContent = 'CLICK TO CLOSE';
+    setTimeout(() => openSplash('verdict'), 900);
+  }
+
+  const tri = document.querySelector('.tri');
+  function fit() { tri.style.setProperty('--u', (tri.clientWidth / 100) + 'px'); }
+  addEventListener('resize', fit);
+  fit();
+
+  // lite mode: auto on weak devices, ?lite=1 / ?lite=0 to force, L key to toggle
+  (function () {
+    const q = new URLSearchParams(location.search).get('lite');
+    const weak = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4 || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.documentElement.classList.toggle('lite', q ? q === '1' : weak);
+  })();
+  document.addEventListener('keydown', e => {
+    if (e.key.toLowerCase() === 'l' && !e.ctrlKey && !e.metaKey && !e.target.matches('textarea, input')) document.documentElement.classList.toggle('lite');
+  });
+
+  $('run-btn').addEventListener('click', initiateDeliberation);
+  $('prompt-input').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) initiateDeliberation(); });
 </script>
 </body>
 </html>
